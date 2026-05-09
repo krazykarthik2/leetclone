@@ -1,0 +1,11 @@
+build
+.gradle
+.settings
+.project
+.classpath
+bin
+out
+*.jar
+*.war
+*.zip
+*.tar.gz
