@@ -12,5 +12,6 @@ public class TestCaseResult {
     private String actualOutput;
     private SubmissionStatus status;
     private String error;
+    private String debugOutput;
     private Long executionTime;
 }

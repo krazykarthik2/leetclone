@@ -91,6 +91,7 @@ public class SubmissionService {
                     .actualOutput(result.getOutput())
                     .status(result.getStatus())
                     .error(result.getError())
+                    .debugOutput(result.getDebugOutput())
                     .executionTime(result.getExecutionTime())
                     .build();
 

@@ -8,7 +8,8 @@ RUN gradle build -x test --no-daemon --parallel --max-workers=$(nproc) || true
 
 # Build application
 COPY --chown=gradle:gradle . .
-RUN gradle build -x test --no-daemon --parallel --max-workers=$(nproc)
+RUN gradle build --no-daemon --parallel --max-workers=$(nproc)
+
 
 # Run stage
 FROM eclipse-temurin:21-jre-jammy

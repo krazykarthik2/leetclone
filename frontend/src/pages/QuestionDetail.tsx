@@ -313,6 +313,12 @@ const QuestionDetail = () => {
                                 )}>{result.actualOutput || (result.error ? `Error: ${result.error}` : 'No output')}</pre>
                               </div>
                             </div>
+                            {result.debugOutput && (
+                              <div className="mt-3">
+                                <p className="text-muted mb-1 uppercase text-[10px] font-bold">Stdout (Debug Log)</p>
+                                <pre className="bg-card p-2 rounded border border-border overflow-x-auto whitespace-pre-wrap text-amber-200/90 bg-amber-500/5 border-amber-500/10">{result.debugOutput}</pre>
+                              </div>
+                            )}
                           </div>
                         </div>
                       ))}

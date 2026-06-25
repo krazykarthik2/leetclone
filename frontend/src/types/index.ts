@@ -42,6 +42,7 @@ export interface TestCaseResult {
   actualOutput: string;
   status: SubmissionStatus;
   error?: string;
+  debugOutput?: string;
   executionTime?: number;
 }
 

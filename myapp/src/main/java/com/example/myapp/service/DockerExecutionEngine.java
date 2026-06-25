@@ -25,6 +25,7 @@ public class DockerExecutionEngine {
         private SubmissionStatus status;
         private String output;
         private String error;
+        private String debugOutput;
         private Long executionTime;
     }
 
@@ -55,7 +56,11 @@ public class DockerExecutionEngine {
             String escapedInput = (input != null ? input.replace("'", "'\\''") : "");
             String combinedCmd = "printf '%s' '" + escapedCode + "' > " + fileName + " && " +
                                  "printf '%s' '" + escapedInput + "' > input.txt && " +
-                                 runCmd + " < input.txt";
+                                 "touch user.out debug.out && " +
+                                 "(" + runCmd + " < input.txt); EXIT_CODE=$?; " +
+                                 "echo '===RESULT===' && cat user.out && " +
+                                 "echo '===DEBUG===' && cat debug.out && " +
+                                 "exit $EXIT_CODE";
 
             CreateContainerResponse container = dockerClient.createContainerCmd(image)
                     .withHostConfig(hostConfig)
@@ -100,18 +105,50 @@ public class DockerExecutionEngine {
 
             Long exitCode = dockerClient.inspectContainerCmd(containerId).exec().getState().getExitCodeLong();
 
-            if (exitCode != 0) {
-                return ExecutionResult.builder()
-                        .status(SubmissionStatus.RUNTIME_ERROR)
-                        .output(stdout.toString())
-                        .error(stderr.toString())
-                        .executionTime(executionTime)
-                        .build();
+            String fullStdout = stdout.toString();
+            String outputStr = "";
+            String debugStr = "";
+
+            int resultIdx = fullStdout.indexOf("===RESULT===");
+            int debugIdx = fullStdout.indexOf("===DEBUG===");
+
+            if (resultIdx != -1 && debugIdx != -1 && debugIdx > resultIdx) {
+                int resultStart = resultIdx + 12;
+                if (resultStart < fullStdout.length() && fullStdout.charAt(resultStart) == '\n') {
+                    resultStart++;
+                }
+                outputStr = fullStdout.substring(resultStart, debugIdx).trim();
+
+                int debugStart = debugIdx + 11;
+                if (debugStart < fullStdout.length() && fullStdout.charAt(debugStart) == '\n') {
+                    debugStart++;
+                }
+                debugStr = fullStdout.substring(debugStart).trim();
+
+                String prefix = fullStdout.substring(0, resultIdx).trim();
+                if (!prefix.isEmpty()) {
+                    debugStr = prefix + "\n" + debugStr;
+                    debugStr = debugStr.trim();
+                }
+            } else if (resultIdx != -1) {
+                int resultStart = resultIdx + 12;
+                if (resultStart < fullStdout.length() && fullStdout.charAt(resultStart) == '\n') {
+                    resultStart++;
+                }
+                outputStr = fullStdout.substring(resultStart).trim();
+                String prefix = fullStdout.substring(0, resultIdx).trim();
+                debugStr = prefix;
+            } else {
+                outputStr = "";
+                debugStr = fullStdout.trim();
             }
 
+            SubmissionStatus status = (exitCode == 0) ? SubmissionStatus.ACCEPTED : SubmissionStatus.RUNTIME_ERROR;
+
             return ExecutionResult.builder()
-                    .status(SubmissionStatus.ACCEPTED)
-                    .output(stdout.toString())
+                    .status(status)
+                    .output(outputStr)
+                    .debugOutput(debugStr)
                     .error(stderr.toString())
                     .executionTime(executionTime)
                     .build();

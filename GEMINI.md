@@ -56,6 +56,11 @@ LeetClone is a full-stack platform for competitive programming.
     - Added `useDriverValidation` flag to `Question` model.
     - If enabled, `SubmissionService` considers a test case successful if the output is exactly "VALID".
     - "Expected Output" remains as a manual reference for users.
+- [x] **Self-Contained Testing**: Configured H2 in-memory database for testing and integrated automated test execution into the main Docker build pipeline.
+- [x] **Dev Hot Reload Fixes**:
+    - Fixed shell variable expansion issue in `docker-compose.dev.yml` where `$(nproc)` was passed literally to Gradle.
+    - Resolved `vite: not found` by automating `npm install` inside the frontend dev container startup sequence.
+
 
 ## Running the Application
 

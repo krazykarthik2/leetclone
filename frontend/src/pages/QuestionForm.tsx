@@ -109,6 +109,33 @@ const QuestionForm = () => {
     }
   };
 
+  const handleTabKeyDown = (
+    e: React.KeyboardEvent<HTMLTextAreaElement>,
+    type: 'dummy' | 'driver',
+    lang: string
+  ) => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const textarea = e.currentTarget;
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      const value = textarea.value;
+      const tab = '    ';
+      
+      const newValue = value.substring(0, start) + tab + value.substring(end);
+      
+      if (type === 'dummy') {
+        setDummyCode({ ...dummyCode, [lang]: newValue });
+      } else {
+        setDriverCode({ ...driverCode, [lang]: newValue });
+      }
+      
+      setTimeout(() => {
+        textarea.selectionStart = textarea.selectionEnd = start + tab.length;
+      }, 0);
+    }
+  };
+
   const addTestCase = () => {
     setTestCases([...testCases, { input: '', expectedOutput: '' }]);
   };
@@ -215,6 +242,7 @@ const QuestionForm = () => {
                   <textarea
                     value={dummyCode[lang]}
                     onChange={(e) => handleCodeChange('dummy', lang, e.target.value)}
+                    onKeyDown={(e) => handleTabKeyDown(e, 'dummy', lang)}
                     rows={6}
                     className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent/50 transition-all resize-none text-sm font-mono"
                     placeholder={`e.g. def solution():\n  pass`}
@@ -225,6 +253,7 @@ const QuestionForm = () => {
                   <textarea
                     value={driverCode[lang]}
                     onChange={(e) => handleCodeChange('driver', lang, e.target.value)}
+                    onKeyDown={(e) => handleTabKeyDown(e, 'driver', lang)}
                     rows={6}
                     className="w-full px-4 py-2 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-accent/50 transition-all resize-none text-sm font-mono"
                     placeholder={`e.g. // USER_CODE\nprint(solution())`}
